@@ -1,67 +1,496 @@
-*{
+/* ═══════════════════════════════════════════
+   SNAKE GAME — styles.css
+   ═══════════════════════════════════════════ */
+
+/* ── Reset & tokens ── */
+*, *::before, *::after {
     margin: 0;
-    padding:0;
+    padding: 0;
     box-sizing: border-box;
 }
-html,body {
+
+:root {
+    --green:      #00ff88;
+    --green-dim:  #00cc66;
+    --green-dark: #004422;
+    --green-glow: rgba(0, 255, 136, 0.3);
+    --red:        #ff3355;
+    --red-glow:   rgba(255, 51, 85, 0.35);
+    --bg:         #080c0a;
+    --panel:      #0d1410;
+    --border:     #1a2e1f;
+    --text:       #b0f0c8;
+    --text-dim:   #4a7a5a;
+    --snake:      #00ff88;
+    --food:       #ff3355;
+}
+
+/* ── Base ── */
+html, body {
     height: 100%;
-    width :100%;
+    width: 100%;
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text);
+    overflow: hidden;
 }
 
-html{
-    background-color: rgb(26, 25, 25);
-    color:rgb(220, 221, 222);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+/* CRT scanline overlay */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.07) 2px,
+        rgba(0, 0, 0, 0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
 }
 
-main,section{
+/* Radial vignette */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* ── Layout ── */
+main {
     width: 100%;
     height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+.game-shell {
+    width: min(96vw, 700px);
+    height: min(96vh, 700px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
 
-section .infos{
-    width: 100%;
+/* ── Header bar ── */
+.infos {
     display: flex;
     justify-content: space-between;
-} 
-section {
-    padding : 30px;
-    display:flex;
-    flex-direction: column;
-    height:100%;
-    gap:10px;
-
+    align-items: center;
+    padding: 0 4px;
 }
 
-.info{
-    padding: 8px;
-    border: 1px,solid;
-    border-radius: 5px;
+.info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 14px;
+    position: relative;
+    overflow: hidden;
 }
 
-.board{
-    border: 1px,solid;
-    /* border-radius: 10px; */
-    flex-grow: 1;
+/* Top green shimmer line */
+.info::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0.5;
+}
+
+.info-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    display: block;
+}
+
+.info-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 8px var(--green-glow);
+    display: block;
+}
+
+.title-badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--green);
+    text-shadow: 0 0 12px var(--green-glow);
+    opacity: 0.85;
+}
+
+/* Thin vertical divider used inside .info and .score-display */
+.divider-v {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    flex-shrink: 0;
+}
+
+/* ── Board wrapper ── */
+.board-wrap {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
+    box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(0, 255, 136, 0.06),
+        0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Subtle grid lines on the board surface */
+.board-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(rgba(0, 255, 136, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.025) 1px, transparent 1px);
+    background-size: 14px 14px;
+    pointer-events: none;
+}
+
+/* Corner bracket decorations */
+.board-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--green);
+    border-style: solid;
+    opacity: 0.5;
+}
+.board-corner.tl { top: 8px;    left: 8px;   border-width: 1px 0 0 1px; }
+.board-corner.tr { top: 8px;    right: 8px;  border-width: 1px 1px 0 0; }
+.board-corner.bl { bottom: 8px; left: 8px;   border-width: 0 0 1px 1px; }
+.board-corner.br { bottom: 8px; right: 8px;  border-width: 0 1px 1px 0; }
+
+/* The actual grid element (positioned by JS) */
+.board {
+    position: absolute;
     display: grid;
-    grid-template-columns: repeat(auto-fill,minmax(10px,1fr));
-    grid-template-rows: repeat(auto-fill,minmax(10px,1fr));
 }
 
+/* ── Snake cells ── */
 .block {
-    width : 10px;
-    height : 10px;
-    font-size: 2px;
-    border-radius : 5px ;
+    border-radius: 2px;
 }
 
-.fill{
-    background-color: rgb(4, 207, 24);
+.fill {
+    background: var(--snake);
+    box-shadow: 0 0 4px rgba(0, 255, 136, 0.6);
 }
 
-.food{
-    background-color: hsl(0, 96%, 49%);
+.fill-head {
+    background: #ffffff;
+    box-shadow: 0 0 8px var(--green), 0 0 2px #fff;
 }
 
+.food {
+    background: var(--food);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--red-glow), 0 0 2px var(--food);
+    animation: pulse-food 0.8s ease-in-out infinite alternate;
+}
 
+@keyframes pulse-food {
+    from { box-shadow: 0 0 4px var(--red-glow);  transform: scale(0.85); }
+    to   { box-shadow: 0 0 12px var(--red-glow), 0 0 4px var(--food); transform: scale(1); }
+}
+
+/* Brief green flash on the board when food is eaten */
+@keyframes eat-flash {
+    0%, 100% { background: var(--panel); }
+    50%       { background: rgba(0, 255, 136, 0.04); }
+}
+.board-wrap.flash { animation: eat-flash 0.15s; }
+
+/* ── Pause banner ── */
+.pause-banner {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green-glow);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+}
+.pause-banner.visible { opacity: 1; }
+
+/* ── Modal overlay ── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 6, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(3px);
+    transition: opacity 0.3s;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Modal card */
+.modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 40px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    max-width: 380px;
+    width: 90%;
+    animation: modal-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modal-in {
+    from { transform: scale(0.85) translateY(20px); opacity: 0; }
+    to   { transform: scale(1)    translateY(0);    opacity: 1; }
+}
+
+/* Top shimmer accent */
+.modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+}
+
+/* Bottom shimmer accent */
+.modal::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green-dim), transparent);
+    opacity: 0.4;
+}
+
+.modal-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 10px var(--green-glow));
+}
+
+.modal-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 16px var(--green-glow);
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+}
+
+.modal-title.danger {
+    color: var(--red);
+    text-shadow: 0 0 16px var(--red-glow);
+}
+
+.modal-sub {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    line-height: 1.8;
+}
+
+/* Score summary box inside end modal */
+.score-display {
+    background: rgba(0, 255, 136, 0.05);
+    border: 1px solid rgba(0, 255, 136, 0.15);
+    border-radius: 4px;
+    padding: 14px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    align-items: center;
+}
+
+.score-display .divider-v { height: 36px; }
+
+.score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.score-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+}
+
+.score-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 10px var(--green-glow);
+}
+
+.score-num.best {
+    color: #ffcc00;
+    text-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
+}
+
+/* ── Primary button ── */
+.btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 13px 32px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    text-transform: uppercase;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+}
+
+/* Fill-slide hover effect */
+.btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--green);
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+    z-index: -1;
+}
+
+.btn:hover {
+    color: var(--bg);
+    text-shadow: none;
+    box-shadow: 0 0 20px var(--green-glow);
+}
+
+.btn:hover::before { transform: translateX(0); }
+.btn:active         { transform: scale(0.97); }
+
+/* ── Keyboard hint row ── */
+.controls-hint {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.key {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.key.wide { padding: 3px 12px; }
+
+/* ── Difficulty picker ── */
+.level-picker {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.level-btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.level-btn.active,
+.level-btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(0, 255, 136, 0.07);
+}
+
+/* ── Mobile d-pad ── */
+.mobile-controls {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.mobile-controls .row {
+    display: flex;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .mobile-controls { display: flex; }
+}
+
+.dpad-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--text-dim);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: all 0.1s;
+}
+
+.dpad-btn:active {
+    background: rgba(0, 255, 136, 0.1);
+    border-color: var(--green);
+    color: var(--green);
+}

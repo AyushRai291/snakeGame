@@ -3,32 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snake_Game</title>
+    <title>Snake</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <main>
-        <section>
-            <div class = "infos">
-                <div class="info">
-                    <h4>Highest:
-                        <span id = "high-score">0</span>
-                    </h4>
+
+<main>
+    <div class="game-shell">
+
+        <!-- ── Header bar ── -->
+        <div class="infos">
+            <div class="info">
+                <span class="info-label">BEST</span>
+                <span class="info-value" id="high-score">000</span>
+            </div>
+            <div class="title-badge">SNAKE</div>
+            <div class="info" style="gap:14px">
+                <div>
+                    <span class="info-label">SCORE</span>
+                    <span class="info-value" id="score">000</span>
                 </div>
-                <div class="info">
-                    <h4>Score:
-                        <span id = "score">0</span>
-                    </h4>
-                </div>
-                <div class="info">
-                    <h4>Time:
-                        <span id = "Time:">00:00</span>
-                    </h4>
+                <div class="divider-v"></div>
+                <div>
+                    <span class="info-label">TIME</span>
+                    <span class="info-value" id="timer">00:00</span>
                 </div>
             </div>
-            <div class = "board"></div>
-        </section>
-    </main>
-    <script src="script.js"></script>
+        </div>
+
+        <!-- ── Game board ── -->
+        <div class="board-wrap" id="board-wrap">
+            <div class="board-corner tl"></div>
+            <div class="board-corner tr"></div>
+            <div class="board-corner bl"></div>
+            <div class="board-corner br"></div>
+            <div class="board" id="board"></div>
+            <div class="pause-banner" id="pause-banner">PAUSED</div>
+        </div>
+
+        <!-- ── Mobile d-pad ── -->
+        <div class="mobile-controls">
+            <div class="row">
+                <div class="dpad-btn" data-dir="up">▲</div>
+            </div>
+            <div class="row">
+                <div class="dpad-btn" data-dir="left">◀</div>
+                <div class="dpad-btn" data-dir="down">▼</div>
+                <div class="dpad-btn" data-dir="right">▶</div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ── Start modal ── -->
+<div class="modal-overlay" id="start-modal">
+    <div class="modal">
+        <span class="modal-icon">🐍</span>
+        <div class="modal-title">SNAKE</div>
+        <div class="modal-sub">NAVIGATE · EAT · SURVIVE<br>DON'T HIT THE WALLS OR YOURSELF</div>
+        <div class="level-picker">
+            <button class="level-btn active" data-speed="150">EASY</button>
+            <button class="level-btn"        data-speed="100">NORMAL</button>
+            <button class="level-btn"        data-speed="65">HARD</button>
+        </div>
+        <button class="btn" id="start-btn">START GAME</button>
+        <div class="controls-hint">
+            <span class="key">↑</span>
+            <span class="key">↓</span>
+            <span class="key">←</span>
+            <span class="key">→</span>
+            <span class="key wide">P — PAUSE</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Game over modal ── -->
+<div class="modal-overlay hidden" id="end-modal">
+    <div class="modal">
+        <span class="modal-icon" id="end-icon">💀</span>
+        <div class="modal-title danger" id="end-title">GAME OVER</div>
+        <div class="modal-sub" id="end-sub">YOUR SNAKE HAS PERISHED</div>
+        <div class="score-display">
+            <div class="score-item">
+                <span class="score-label">SCORE</span>
+                <span class="score-num" id="final-score">0</span>
+            </div>
+            <div class="divider-v"></div>
+            <div class="score-item">
+                <span class="score-label">BEST</span>
+                <span class="score-num best" id="final-best">0</span>
+            </div>
+        </div>
+        <button class="btn" id="restart-btn">PLAY AGAIN</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
